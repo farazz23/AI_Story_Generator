@@ -2,6 +2,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from core.config import settings
 from typing import Any, Dict
+from db.database import create_table
+from routers import story, job
+
+
+create_table()
 
 #! Initializing the FastAPI instance
 app = FastAPI(
@@ -22,6 +27,10 @@ app.add_middleware(
     allow_headers=["*"],  # ? Additional informations
 )
 
+#! Routers are defined here :-
+app.include_router(story.router, prefix=settings.API_PREFIX)
+app.include_router(job.router, prefix=settings.API_PREFIX)
+
 
 @app.get("/name")
 async def greetings(name: str) -> Dict[str, Any]:
@@ -33,4 +42,6 @@ async def greetings(name: str) -> Dict[str, Any]:
 if __name__ == "__main__":
     import uvicorn
 
+import utils.transport
+import utils.session
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
